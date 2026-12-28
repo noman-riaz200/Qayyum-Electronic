@@ -37,6 +37,29 @@
             <td><strong>Payment Amount</strong></td>
             <td><strong>Status</strong></td>
         </tr>
+        @if ($advancePayments->isNotEmpty())
+            <tr class="installment-advance">
+                <td>Advance</td>
+                <td><x-fmt-date :value="$sale->sale_date" /></td>
+                <td>{{ \App\Support\Format::money($sale->advance_amount) }}</td>
+                <td>
+                    @foreach ($advancePayments as $payment)
+                        <span class="num" dir="ltr">{{ \App\Support\Format::date($payment->payment_date) }}</span>@unless($loop->last)<br>@endunless
+                    @endforeach
+                </td>
+                <td>
+                    @foreach ($advancePayments as $payment)
+                        <span class="num" dir="ltr">{{ $payment->receipt_number }}</span>@unless($loop->last)<br>@endunless
+                    @endforeach
+                </td>
+                <td>
+                    @foreach ($advancePayments as $payment)
+                        {{ \App\Support\Format::money($payment->amount_paid) }}@unless($loop->last)<br>@endunless
+                    @endforeach
+                </td>
+                <td>Paid</td>
+            </tr>
+        @endif
         @foreach ($sale->installmentSchedules as $row)
             <tr>
                 <td>{{ $row->installment_number }}</td>

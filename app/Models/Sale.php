@@ -170,6 +170,26 @@ class Sale extends Model
     }
 
     /**
+     * Advance payments actually received for this sale, leaving out reversed ones.
+     *
+     * @return Collection<int, Payment>
+     */
+    public function receivedAdvancePayments(): Collection
+    {
+        $payments = $this->relationLoaded('payments')
+            ? $this->payments
+            : $this->payments()->get();
+
+        return $payments
+            ->filter(fn (Payment $payment) => $payment->payment_type === Payment::TYPE_ADVANCE
+                && ! $payment->isReversed())
+            ->sortBy('id')
+            ->values();
+    }
+
+    /**
+     * Card totals: the received advance plus all regular installments.
+     *
      * @return array{amount: int, payment_amount: int}
      */
     public function installmentCardTotals(): array
@@ -178,10 +198,12 @@ class Sale extends Model
             ? $this->installmentSchedules
             : $this->installmentSchedules()->get();
         $allocations = $this->paymentAllocationsByInstallment();
+        $advancePayments = $this->receivedAdvancePayments();
+        $advanceAmount = $advancePayments->isNotEmpty() ? (int) $this->advance_amount : 0;
 
         return [
-            'amount' => (int) $schedules->sum('amount_due'),
-            'payment_amount' => (int) collect($allocations)
+            'amount' => $advanceAmount + (int) $schedules->sum('amount_due'),
+            'payment_amount' => (int) $advancePayments->sum('amount_paid') + (int) collect($allocations)
                 ->flatten(1)
                 ->sum('amount'),
         ];

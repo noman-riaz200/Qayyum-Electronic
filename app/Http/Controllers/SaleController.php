@@ -131,6 +131,7 @@ class SaleController extends Controller
 
         return view('sales.card', [
             'sale' => $sale,
+            'advancePayments' => $sale->receivedAdvancePayments(),
             'paymentAllocations' => $sale->paymentAllocationsByInstallment(),
             'installmentTotals' => $sale->installmentCardTotals(),
             'shopName' => Setting::getValue('shop_name', 'Al Qayyum Electronics'),
@@ -150,6 +151,7 @@ class SaleController extends Controller
 
         $pdf = Pdf::loadView('sales.card-pdf', [
             'sale' => $sale,
+            'advancePayments' => $sale->receivedAdvancePayments(),
             'paymentAllocations' => $sale->paymentAllocationsByInstallment(),
             'installmentTotals' => $sale->installmentCardTotals(),
             'shopName' => Setting::getValue('shop_name', 'Al Qayyum Electronics'),

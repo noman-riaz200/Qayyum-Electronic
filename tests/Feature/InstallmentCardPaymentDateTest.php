@@ -40,8 +40,8 @@ class InstallmentCardPaymentDateTest extends TestCase
             ['date' => '2026-06-11', 'receipt_number' => 'R-000003', 'amount' => 4000],
         ], $allocations[$rows[2]->id]);
         $this->assertSame([
-            'amount' => 30000,
-            'payment_amount' => 19000,
+            'amount' => 40000,
+            'payment_amount' => 29000,
         ], $sale->installmentCardTotals());
 
         $response = $this->get(route('sales.card', $sale));
@@ -57,11 +57,54 @@ class InstallmentCardPaymentDateTest extends TestCase
         $response->assertSee('Rs. 10,000');
         $response->assertSee('Rs. 5,000');
         $response->assertSee('Rs. 4,000');
-        $response->assertSee('Rs. 30,000');
-        $response->assertSee('Rs. 19,000');
+        $response->assertSee('Rs. 40,000');
+        $response->assertSee('Rs. 29,000');
         $response->assertSee('class="installment-totals"', false);
         $response->assertSee('01-07-2026');
         $response->assertSee('—');
+    }
+
+    public function test_card_lists_the_received_advance_before_the_first_installment(): void
+    {
+        $sale = $this->makeSale();
+        $advance = $sale->payments()->where('payment_type', Payment::TYPE_ADVANCE)->sole();
+        $advance->update(['payment_date' => '2026-06-03']);
+
+        $this->get(route('sales.card', $sale))
+            ->assertOk()
+            ->assertSeeInOrder([
+                '<td>Advance</td>',
+                '01-06-2026',
+                'Rs. 10,000',
+                '03-06-2026',
+                $advance->receipt_number,
+                'Rs. 10,000',
+                '<td>Paid</td>',
+                '<td>1</td>',
+                '01-07-2026',
+            ], false);
+    }
+
+    public function test_card_has_no_advance_row_when_the_sale_had_no_advance(): void
+    {
+        $sale = $this->makeSale(['advance_amount' => 0, 'number_of_installments' => 4]);
+
+        $this->get(route('sales.card', $sale))
+            ->assertOk()
+            ->assertDontSee('<td>Advance</td>', false);
+        $this->assertSame(['amount' => 40000, 'payment_amount' => 0], $sale->installmentCardTotals());
+    }
+
+    public function test_reversed_advance_is_not_shown_or_counted_as_received(): void
+    {
+        $sale = $this->makeSale();
+        $advance = $sale->payments()->where('payment_type', Payment::TYPE_ADVANCE)->sole();
+        app(PaymentService::class)->reverse($advance, 'غلط رقم');
+
+        $this->get(route('sales.card', $sale))
+            ->assertOk()
+            ->assertDontSee('<td>Advance</td>', false);
+        $this->assertSame(['amount' => 30000, 'payment_amount' => 0], $sale->fresh()->installmentCardTotals());
     }
 
     public function test_card_pdf_uses_the_payment_date_column(): void
@@ -113,7 +156,10 @@ class InstallmentCardPaymentDateTest extends TestCase
         ];
     }
 
-    private function makeSale(): Sale
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function makeSale(array $overrides = []): Sale
     {
         Setting::query()->create(['key' => 'receipt_prefix', 'value' => 'R-']);
         Setting::query()->create(['key' => 'default_penalty_percent', 'value' => '20']);
@@ -134,6 +180,7 @@ class InstallmentCardPaymentDateTest extends TestCase
             'first_due_date' => '2026-07-01',
             'late_penalty_percent' => 20,
             'notes' => null,
+            ...$overrides,
         ]);
     }
 }
