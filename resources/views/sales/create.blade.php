@@ -12,11 +12,12 @@
                         <option value="">Select a customer</option>
                         @foreach ($customers as $customer)
                             <option value="{{ $customer->id }}" @selected((string) old('customer_id', $selectedCustomer?->id) === (string) $customer->id)>
-                                {{ $customer->khata_number }} — {{ $customer->name }} — {{ $customer->phone }}
+                                Khata No: {{ $customer->khata_number }} | Name: {{ $customer->name }} | Phone: {{ $customer->phone }} | CNIC: {{ \App\Support\Format::cnic($customer->cnic) }}
                             </option>
                         @endforeach
                     </select>
-                    @error('customer_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div id="customer_details" class="form-text text-break"></div>
+                    @error('customer_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label" for="guarantor_id">Guarantor</label>
@@ -24,6 +25,7 @@
                         <option value="">Select a guarantor</option>
                         <option value="new" @selected(old('guarantor_id') === 'new')>Add a new guarantor</option>
                     </select>
+                    <div id="guarantor_details" class="form-text text-break"></div>
                     @error('guarantor_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                 </div>
             </div>
@@ -114,6 +116,12 @@
         const installmentInput = document.getElementById('installment_amount');
         const warning = document.getElementById('installmentWarning');
 
+        function showSelectedDetails(select, detailsId) {
+            const option = select.selectedOptions[0];
+            const isRecord = option && option.value !== '' && option.value !== 'new';
+            document.getElementById(detailsId).textContent = isRecord ? option.textContent.trim() : '';
+        }
+
         function currentCustomer() {
             return customers.find(c => String(c.id) === String(customerSelect.value));
         }
@@ -126,7 +134,7 @@
                 customer.guarantors.forEach(g => {
                     const option = document.createElement('option');
                     option.value = g.id;
-                    option.textContent = g.name + ' — ' + g.phone;
+                    option.textContent = 'Name: ' + g.name + ' | Phone: ' + (g.phone || '—') + ' | CNIC: ' + g.cnic;
                     guarantorSelect.appendChild(option);
                 });
             }
@@ -144,6 +152,8 @@
 
         function toggleNewGuarantor() {
             newBox.hidden = guarantorSelect.value !== 'new';
+            showSelectedDetails(customerSelect, 'customer_details');
+            showSelectedDetails(guarantorSelect, 'guarantor_details');
         }
 
         function updateMoney() {

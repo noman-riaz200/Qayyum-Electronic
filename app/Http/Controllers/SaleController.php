@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Services\ActivityLogger;
 use App\Services\DashboardService;
 use App\Services\SaleService;
+use App\Support\Format;
 use App\Support\Phone;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ class SaleController extends Controller
                 'id' => $guarantor->id,
                 'name' => $guarantor->name,
                 'phone' => $guarantor->phone,
+                'cnic' => Format::cnic($guarantor->cnic),
             ])->values(),
         ])->values();
 
