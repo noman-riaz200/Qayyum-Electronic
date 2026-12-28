@@ -1,0 +1,219 @@
+@font-face {
+    font-family: "Noto Nastaliq Urdu";
+    src: url("/fonts/NotoNastaliqUrdu.ttf") format("truetype");
+    font-weight: 400 700;
+    font-style: normal;
+}
+
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
+body {
+    font-family: "Segoe UI", "Noto Nastaliq Urdu", sans-serif;
+    direction: ltr;
+    color: #111;
+    line-height: 1.9;
+    background: #fff;
+}
+
+.num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.toolbar a,
+.toolbar button {
+    font-family: inherit;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #2b63c6;
+    background: #2b63c6;
+    color: #fff;
+    text-decoration: none;
+    min-height: 48px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    font-size: 1rem;
+}
+
+.toolbar a {
+    background: #fff;
+    color: #2b63c6;
+}
+
+.agreement {
+    max-width: 190mm;
+    margin: 0 auto;
+    border: 2px solid #222;
+    padding: 12px 16px;
+}
+
+.header {
+    text-align: center;
+    border-bottom: 2px solid #222;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+}
+
+.header h1,
+.header h2,
+.shop-urdu {
+    margin: 0;
+}
+
+.header a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+h3 {
+    margin: 10px 0 6px;
+    border-bottom: 1px solid #999;
+}
+
+table.info {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+}
+
+table.info td {
+    border: 1px solid #444;
+    padding: 4px 8px;
+    width: 50%;
+}
+
+table.info.installment-table td {
+    width: auto;
+    vertical-align: top;
+}
+
+table.info.installment-table td:nth-child(1) {
+    width: 9%;
+}
+
+table.info.installment-table td:nth-child(2) {
+    width: 16%;
+}
+
+table.info.installment-table td:nth-child(3) {
+    width: 14%;
+}
+
+table.info.installment-table td:nth-child(4) {
+    width: 16%;
+}
+
+table.info.installment-table td:nth-child(5) {
+    width: 18%;
+}
+
+table.info.installment-table td:nth-child(6) {
+    width: 15%;
+}
+
+table.info.installment-table td:nth-child(7) {
+    width: 12%;
+}
+
+table.info.installment-table tr.installment-totals td {
+    border-top: 2px solid #333;
+    font-weight: bold;
+}
+
+.schedule-pending {
+    color: #b91c1c;
+}
+
+.terms {
+    border: 1px solid #444;
+    padding: 8px;
+    min-height: 90px;
+}
+
+.terms-note {
+    font-size: 0.9rem;
+}
+
+.signs {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.sign-box {
+    flex: 1;
+    border: 1px solid #444;
+    min-height: 110px;
+    text-align: center;
+    padding-top: 8px;
+}
+
+.thumb {
+    margin-top: 36px;
+}
+
+.witness {
+    margin-top: 16px;
+}
+
+.ledger-page,
+.page-card {
+    max-width: 190mm;
+    margin: 0 auto 8px;
+}
+
+body {
+    line-height: 1.45;
+}
+
+.page-card {
+    background: #fff;
+    box-shadow: none;
+    padding: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+th,
+td {
+    border: 1px solid #333;
+    padding: 3px 5px;
+    vertical-align: top;
+}
+
+.ledger-page table {
+    font-size: 11px;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .agreement {
+        border: 2px solid #000;
+        max-width: none;
+    }
+}

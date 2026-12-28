@@ -1,0 +1,33 @@
+/* Brand fonts and colours for the whole site: home page, login and management screens. */
+
+@font-face {
+    font-family: "Home Nastaliq";
+    src: url("../fonts/home/noto-nastaliq-urdu-arabic-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Home Nastaliq";
+    src: url("../fonts/home/noto-nastaliq-urdu-arabic-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    --navy: #101d35;
+    --navy-deep: #0a1426;
+    --blue: #2463eb;
+    --teal: #18b6c9;
+    --gold: #f2aa35;
+    --bg: #f5f7fb;
+    --ink: #1b2a45;
+    --muted: #53617a;
+    --line: #dde4ef;
+    --urdu: "Home Nastaliq", "Jameel Noori Nastaleeq", Tahoma, sans-serif;
+    --latin: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --blue-dark: #1b4fc4;
+    --blue-soft: #e3ecfe;
+    --tint: #e6edf9;
+    --green: #14825a;
+}

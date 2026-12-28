@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Guarantors (zamin). customer_id is the original customer they were added for.
+     * Extra customers are linked through customer_guarantor.
+     */
+    public function up(): void
+    {
+        Schema::create('guarantors', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('customer_id')
+                ->constrained('customers')
+                ->restrictOnDelete();
+            $table->string('name')->index();
+            $table->string('father_name')->nullable();
+            $table->string('cnic', 13)->nullable()->index();
+            $table->string('phone', 20)->index();
+            $table->text('address')->nullable();
+            $table->string('occupation')->nullable();
+            $table->string('work_address')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('guarantors');
+    }
+};

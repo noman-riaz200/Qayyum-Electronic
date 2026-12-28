@@ -1,0 +1,71 @@
+@font-face {
+    font-family: "Noto Nastaliq Urdu";
+    src: url("/fonts/NotoNastaliqUrdu.ttf") format("truetype");
+}
+
+@page {
+    size: 80mm auto;
+    margin: 4mm;
+}
+
+body {
+    font-family: "Segoe UI", "Noto Nastaliq Urdu", sans-serif;
+    direction: ltr;
+    background: #fff;
+    line-height: 1.8;
+}
+
+.num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.toolbar a,
+.toolbar button {
+    font-family: inherit;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #2b63c6;
+    background: #2b63c6;
+    color: #fff;
+    text-decoration: none;
+    min-height: 48px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    font-size: 1rem;
+}
+
+.toolbar a {
+    background: #fff;
+    color: #2b63c6;
+}
+
+.receipt {
+    width: 80mm;
+    margin: 0 auto;
+    border: 1px dashed #333;
+    padding: 8px;
+}
+
+.center { text-align: center; }
+.sign { margin-top: 18px; }
+
+@media print {
+    .no-print { display: none !important; }
+    .receipt { border: 0; }
+}
+
+@media print and (min-width: 140mm) {
+    @page { size: A5; margin: 10mm; }
+    .receipt { width: auto; }
+}

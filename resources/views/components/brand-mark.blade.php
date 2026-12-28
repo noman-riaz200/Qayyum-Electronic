@@ -1,0 +1,2 @@
+{{-- The shop symbol from the home page, used when no logo is saved in Settings. --}}
+<svg {{ $attributes->class(['brand-mark']) }} viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="13" fill="#101d35"/><path d="M18.5 15.5a14 14 0 1 0 15 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M26 10v14" stroke="#f2aa35" stroke-width="4.5" stroke-linecap="round"/><path d="m32 33 8 8" stroke="#18b6c9" stroke-width="4.5" stroke-linecap="round"/></svg>
