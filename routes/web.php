@@ -50,6 +50,8 @@ Route::middleware('auth')->group(function () {
     Route::post('sales/{sale}/default', [SaleController::class, 'markDefaulted'])->name('sales.default');
     Route::post('sales/{sale}/returns', [PurchaseReturnController::class, 'store'])
         ->name('sales.returns.store');
+    Route::put('purchase-returns/{purchaseReturn}/refund-status', [PurchaseReturnController::class, 'updateRefundStatus'])
+        ->name('purchase-returns.refund-status.update');
     Route::put('sales/{sale}/installment-schedule', [InstallmentScheduleController::class, 'update'])
         ->name('sales.installment-schedule.update');
 

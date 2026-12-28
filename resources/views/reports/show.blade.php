@@ -17,5 +17,9 @@
         'customers' => $data['customers'] ?? collect(),
     ])
 
-    @include('reports._body', ['data' => $data, 'report' => $report])
+    @include('reports._body', ['data' => $data, 'report' => $report, 'canUpdateRefunds' => true])
+
+    @if (in_array($report, ['sales', 'customer'], true))
+        <x-refund-update-dialog />
+    @endif
 </x-layouts.app>

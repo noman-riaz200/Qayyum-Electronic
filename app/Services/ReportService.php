@@ -449,6 +449,7 @@ class ReportService
                         'refund_amount' => $sale->purchaseReturn->refund_amount,
                         'reason' => $sale->purchaseReturn->reason,
                         'refund_status' => $sale->purchaseReturn->refundStatusLabel(),
+                        'purchase_return' => $sale->purchaseReturn,
                         'reversed' => false,
                     ];
                 }

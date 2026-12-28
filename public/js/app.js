@@ -104,6 +104,23 @@
         returnForm?.reset();
     });
 
+    const refundDialog = document.getElementById('refundUpdateDialog');
+    const refundForm = document.getElementById('refundUpdateForm');
+
+    document.querySelectorAll('[data-refund-update]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            if (!refundDialog || !refundForm || !window.bootstrap) {
+                return;
+            }
+
+            refundForm.reset();
+            refundForm.action = button.dataset.action;
+            document.getElementById('refundUpdateItem').textContent = button.dataset.item;
+            document.getElementById('refundUpdateAmount').textContent = button.dataset.refund;
+            bootstrap.Modal.getOrCreateInstance(refundDialog).show();
+        });
+    });
+
     const scheduleDialog = document.getElementById('scheduleEditDialog');
     const scheduleForm = document.getElementById('scheduleEditForm');
     const scheduleCount = document.getElementById('scheduleEditCount');

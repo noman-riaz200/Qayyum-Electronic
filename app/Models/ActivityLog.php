@@ -23,6 +23,8 @@ class ActivityLog extends Model
 
     public const PURCHASE_RETURNED = 'purchase_returned';
 
+    public const REFUND_PAID = 'refund_paid';
+
     public const SCHEDULE_RECALCULATED = 'schedule_recalculated';
 
     public const CUSTOMER_EDITED = 'customer_edited';
@@ -45,6 +47,7 @@ class ActivityLog extends Model
             self::PAYMENT_TAKEN => 'Payment received',
             self::PAYMENT_REVERSED => 'Payment reversed',
             self::PURCHASE_RETURNED => 'Purchase returned',
+            self::REFUND_PAID => 'Refund paid',
             self::SCHEDULE_RECALCULATED => 'Installment schedule changed',
             self::CUSTOMER_EDITED => 'Customer updated',
             self::CUSTOMER_DELETED => 'Customer deleted',

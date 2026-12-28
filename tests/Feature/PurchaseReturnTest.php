@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\Guarantor;
 use App\Models\InstallmentSchedule;
@@ -10,8 +11,10 @@ use App\Models\PurchaseReturn;
 use App\Models\Sale;
 use App\Models\Setting;
 use App\Services\PaymentService;
+use App\Services\PurchaseReturnService;
 use App\Services\SaleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class PurchaseReturnTest extends TestCase
@@ -161,6 +164,127 @@ class PurchaseReturnTest extends TestCase
         $response->assertRedirect(route('customers.show', $sale->customer));
         $response->assertSessionHasErrors(['return_date', 'reason', 'refund_status']);
         $this->assertSame(0, PurchaseReturn::query()->count());
+    }
+
+    public function test_pending_refund_can_be_marked_paid_without_changing_financial_records(): void
+    {
+        $purchaseReturn = $this->makeReturn(PurchaseReturn::REFUND_PENDING);
+        $sale = $purchaseReturn->sale;
+        $saleBefore = $sale->fresh()->getAttributes();
+        $paymentsBefore = $sale->payments()->get()->toArray();
+        $returnBefore = $purchaseReturn->fresh()->getAttributes();
+        $profile = route('customers.show', $sale->customer);
+        $this->travelTo('2026-06-20 15:45:30');
+
+        $this->from($profile)
+            ->put(route('purchase-returns.refund-status.update', $purchaseReturn), [
+                'refund_status' => PurchaseReturn::REFUND_PAID,
+                'refund_amount' => 1,
+            ])
+            ->assertRedirect($profile)
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'The refund was marked as Refund Paid.');
+
+        $purchaseReturn->refresh();
+        $changeable = array_flip(['refund_status', 'refund_paid_at', 'updated_at']);
+        $this->assertSame(PurchaseReturn::REFUND_PAID, $purchaseReturn->refund_status);
+        $this->assertSame('2026-06-20 15:45:30', $purchaseReturn->refund_paid_at->toDateTimeString());
+        $this->assertSame(array_diff_key($returnBefore, $changeable), array_diff_key($purchaseReturn->getAttributes(), $changeable));
+        $this->assertSame($saleBefore, $sale->fresh()->getAttributes());
+        $this->assertSame($paymentsBefore, $sale->payments()->get()->toArray());
+        $this->assertDatabaseCount('purchase_returns', 1);
+        $this->assertDatabaseHas('activity_logs', [
+            'action' => ActivityLog::REFUND_PAID,
+            'subject_id' => $purchaseReturn->id,
+        ]);
+    }
+
+    public function test_keeping_a_refund_pending_records_no_payment_date(): void
+    {
+        $purchaseReturn = $this->makeReturn(PurchaseReturn::REFUND_PENDING);
+
+        $this->put(route('purchase-returns.refund-status.update', $purchaseReturn), [
+            'refund_status' => PurchaseReturn::REFUND_PENDING,
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $purchaseReturn->refresh();
+        $this->assertSame(PurchaseReturn::REFUND_PENDING, $purchaseReturn->refund_status);
+        $this->assertNull($purchaseReturn->refund_paid_at);
+        $this->assertDatabaseMissing('activity_logs', ['action' => ActivityLog::REFUND_PAID]);
+    }
+
+    public function test_paid_refund_cannot_be_updated_again(): void
+    {
+        $purchaseReturn = $this->makeReturn(PurchaseReturn::REFUND_PAID);
+
+        $this->put(route('purchase-returns.refund-status.update', $purchaseReturn), [
+            'refund_status' => PurchaseReturn::REFUND_PENDING,
+        ])->assertSessionHasErrors('refund_status');
+
+        $purchaseReturn->refresh();
+        $this->assertSame(PurchaseReturn::REFUND_PAID, $purchaseReturn->refund_status);
+        $this->assertSame('2026-06-15', $purchaseReturn->refund_paid_at->toDateString());
+    }
+
+    #[TestWith([null])]
+    #[TestWith([PurchaseReturn::REFUND_NOT_APPLICABLE])]
+    public function test_refund_update_rejects_other_statuses(?string $refundStatus): void
+    {
+        $purchaseReturn = $this->makeReturn(PurchaseReturn::REFUND_PENDING);
+
+        $this->put(route('purchase-returns.refund-status.update', $purchaseReturn), [
+            'refund_status' => $refundStatus,
+        ])->assertSessionHasErrors('refund_status');
+
+        $this->assertSame(PurchaseReturn::REFUND_PENDING, $purchaseReturn->fresh()->refund_status);
+    }
+
+    public function test_guest_cannot_update_a_refund(): void
+    {
+        $purchaseReturn = $this->makeReturn(PurchaseReturn::REFUND_PENDING);
+        auth()->logout();
+
+        $this->put(route('purchase-returns.refund-status.update', $purchaseReturn), [
+            'refund_status' => PurchaseReturn::REFUND_PAID,
+        ])->assertRedirect(route('login'));
+
+        $this->assertSame(PurchaseReturn::REFUND_PENDING, $purchaseReturn->fresh()->refund_status);
+    }
+
+    #[TestWith([PurchaseReturn::REFUND_PENDING, 10000, true])]
+    #[TestWith([PurchaseReturn::REFUND_PAID, 10000, false])]
+    #[TestWith([PurchaseReturn::REFUND_NOT_APPLICABLE, 0, false])]
+    #[TestWith([null, 10000, false])]
+    public function test_refund_update_button_shows_only_for_a_pending_refund(?string $refundStatus, int $advance, bool $isVisible): void
+    {
+        $sale = $refundStatus === null
+            ? $this->makeSale($advance)
+            : $this->makeReturn($refundStatus, $advance)->sale;
+        $period = ['preset' => 'custom', 'from' => '2026-01-01', 'to' => '2026-12-31'];
+        $assertion = $isVisible ? 'assertSee' : 'assertDontSee';
+
+        foreach ([
+            route('customers.show', $sale->customer),
+            route('reports.show', ['report' => 'sales', ...$period]),
+            route('reports.show', ['report' => 'customer', 'customer_id' => $sale->customer_id, ...$period]),
+        ] as $url) {
+            $this->get($url)->assertOk()->{$assertion}('data-refund-update', false);
+        }
+
+        foreach (['sales', 'customer'] as $report) {
+            $this->get(route('reports.print', ['report' => $report, 'customer_id' => $sale->customer_id, ...$period]))
+                ->assertOk()
+                ->assertDontSee('data-refund-update', false);
+        }
+    }
+
+    private function makeReturn(string $refundStatus, int $advance = 10000): PurchaseReturn
+    {
+        return app(PurchaseReturnService::class)->create($this->makeSale($advance), [
+            'return_date' => '2026-06-15',
+            'reason' => 'واپسی',
+            'refund_status' => $refundStatus,
+        ]);
     }
 
     private function makeSale(int $advance): Sale

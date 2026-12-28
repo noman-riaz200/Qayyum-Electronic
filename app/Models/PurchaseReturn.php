@@ -34,7 +34,7 @@ class PurchaseReturn extends Model
     {
         return [
             'return_date' => 'date',
-            'refund_paid_at' => 'date',
+            'refund_paid_at' => 'datetime',
             'original_total' => 'integer',
             'original_paid_amount' => 'integer',
             'outstanding_before_return' => 'integer',
@@ -55,6 +55,11 @@ class PurchaseReturn extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function isRefundPending(): bool
+    {
+        return $this->refund_status === self::REFUND_PENDING;
     }
 
     public function refundStatusLabel(): string

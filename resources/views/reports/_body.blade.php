@@ -44,7 +44,12 @@
                                 <td>{{ \App\Support\Format::money($row['balance']) }}</td>
                                 <td>{{ \App\Support\Format::money($row['refund_amount']) }}</td>
                                 <td class="wrap">{{ $row['reason'] ?: '—' }}</td>
-                                <td>{{ $row['refund_status'] ?: '—' }}</td>
+                                <td>
+                                    {{ $row['refund_status'] ?: '—' }}
+                                    @if ($canUpdateRefunds ?? false)
+                                        <x-refund-update-button :purchase-return="$row['purchase_return'] ?? null" :item="$row['item_name']" />
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr><td colspan="10" class="empty-state">No entries in this period.</td></tr>
@@ -102,6 +107,9 @@
                                         <span class="num" dir="ltr">{{ $cell }}</span>
                                     @else
                                         {{ $cell }}
+                                    @endif
+                                    @if (($canUpdateRefunds ?? false) && $report === 'sales' && $loop->last)
+                                        <x-refund-update-button :purchase-return="$data['records'][$loop->parent->index]->purchaseReturn" :item="$data['records'][$loop->parent->index]->item_name" />
                                     @endif
                                 </td>
                             @endforeach

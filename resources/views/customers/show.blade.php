@@ -127,6 +127,7 @@
                                         Refund: {{ \App\Support\Format::money($sale->purchaseReturn->refund_amount) }} —
                                         {{ $sale->purchaseReturn->refundStatusLabel() }}
                                     </div>
+                                    <x-refund-update-button :purchase-return="$sale->purchaseReturn" :item="$sale->item_name" />
                                 @endif
                             </td>
                             <td>
@@ -317,6 +318,8 @@
             </form>
         </div>
     </div>
+
+    <x-refund-update-dialog />
 
     <div class="modal fade" id="scheduleEditDialog" tabindex="-1" aria-labelledby="scheduleEditDialogTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">

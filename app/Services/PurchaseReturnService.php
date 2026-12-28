@@ -65,4 +65,29 @@ class PurchaseReturnService
             return $purchaseReturn;
         });
     }
+
+    /**
+     * Update a pending refund. Only the status and the paid time can change.
+     */
+    public function updateRefundStatus(PurchaseReturn $purchaseReturn, string $refundStatus): PurchaseReturn
+    {
+        return DB::transaction(function () use ($purchaseReturn, $refundStatus) {
+            $purchaseReturn = PurchaseReturn::query()->whereKey($purchaseReturn->id)->lockForUpdate()->firstOrFail();
+
+            if (! $purchaseReturn->isRefundPending()) {
+                throw ValidationException::withMessages([
+                    'refund_status' => 'Only a pending refund can be updated.',
+                ]);
+            }
+
+            if ($refundStatus === PurchaseReturn::REFUND_PAID) {
+                $purchaseReturn->update([
+                    'refund_status' => PurchaseReturn::REFUND_PAID,
+                    'refund_paid_at' => now(),
+                ]);
+            }
+
+            return $purchaseReturn;
+        });
+    }
 }
